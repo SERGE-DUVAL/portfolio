@@ -1,0 +1,110 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+/*
+ * Palette (cf. CLAUDE.md §10). Contrastes WCAG AA vérifiés :
+ * - text   #E5E7EB sur bg/surface    > 12:1
+ * - muted  #94A3B8 sur surface-2      ≈ 6,2:1
+ * - accent-text #60A5FA sur surface-2 ≈ 6,2:1 (liens)
+ * - blanc sur accent-strong #2563EB   ≈ 5,2:1 (boutons)
+ * L'accent #3B82F6 sert aux bordures, au focus et aux éléments non textuels.
+ */
+@theme {
+  --color-bg: #0b1120;
+  --color-surface: #111827;
+  --color-surface-2: #1a2233;
+  --color-border: #243045;
+  --color-text: #e5e7eb;
+  --color-muted: #94a3b8;
+  --color-accent: #3b82f6;
+  --color-accent-text: #60a5fa;
+  --color-accent-strong: #2563eb;
+  --color-success: #4ade80;
+  --color-danger: #f87171;
+
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    @apply bg-bg font-sans text-text antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 40%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Motif de points discret du hero (opacité < 8 %). */
+.bg-dots {
+  background-image: radial-gradient(circle at 1px 1px, rgb(148 163 184 / 0.07) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Contenu long des études de cas (MDX). */
+.prose-case {
+  @apply max-w-none text-base leading-relaxed text-text/90;
+
+  & h2 {
+    @apply mt-14 mb-4 text-2xl font-semibold tracking-tight text-text;
+  }
+  & h3 {
+    @apply mt-8 mb-3 text-lg font-semibold text-text;
+  }
+  & p {
+    @apply my-4;
+  }
+  & ul {
+    @apply my-4 list-disc space-y-2 pl-6 marker:text-muted;
+  }
+  & ol {
+    @apply my-4 list-decimal space-y-2 pl-6 marker:text-muted;
+  }
+  & a {
+    @apply text-accent-text underline underline-offset-4 hover:no-underline;
+  }
+  & strong {
+    @apply font-semibold text-text;
+  }
+  & code {
+    @apply rounded bg-surface-2 px-1.5 py-0.5 font-mono text-[0.9em];
+  }
+  & table {
+    @apply my-6 w-full border-collapse text-left text-sm;
+  }
+  & th {
+    @apply border-b border-border py-2 pr-4 font-semibold text-text;
+  }
+  & td {
+    @apply border-b border-border/60 py-2 pr-4 text-text/90;
+  }
+}

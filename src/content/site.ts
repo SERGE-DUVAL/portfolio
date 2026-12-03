@@ -1,0 +1,57 @@
+import { TODO, type L10n } from './types';
+
+export const site = {
+  name: 'Serge Duval Sop Nghontamia',
+  shortName: 'Serge Duval',
+  initials: 'SD',
+  /**
+   * URL publique du site (canonical, hreflang, sitemap, Open Graph).
+   * À remplacer par le domaine définitif (cf. TODO_CONTENU.md, point 13).
+   */
+  url: 'https://example.com',
+  title: {
+    fr: 'Étudiant en Intelligence Artificielle — Machine Learning & Data Science',
+    en: 'AI Student — Machine Learning & Data Science',
+  } satisfies L10n,
+  pitch: {
+    fr: 'Étudiant en Bachelor 3 Intelligence Artificielle à ECE Paris, je conçois des modèles de Machine Learning et des applications qui les rendent utiles. De la détection de fraude bancaire à l’écriture d’un interpréteur pour mon propre langage, j’aime comprendre un problème en profondeur avant de le résoudre.',
+    en: 'A third-year Bachelor student in Artificial Intelligence at ECE Paris, I design Machine Learning models and the applications that make them useful. From bank fraud detection to writing an interpreter for my own language, I like to understand a problem in depth before solving it.',
+  } satisfies L10n,
+  availability: {
+    internship: {
+      fr: `Stage de Bachelor 3 — ${TODO} période exacte`,
+      en: `Bachelor 3 internship — ${TODO} exact dates`,
+    } satisfies L10n,
+    apprenticeship: {
+      fr: 'Alternance 2027–2028 — rythme 1 mois entreprise / 1 mois ECE Paris',
+      en: 'Work-study 2027–2028 — 1 month in the company / 1 month at ECE Paris',
+    } satisfies L10n,
+    focus: {
+      fr: 'IA · Machine Learning · Data Science · Python / Back-end — Île-de-France et régions voisines',
+      en: 'AI · Machine Learning · Data Science · Python / Back-end — Île-de-France and neighbouring regions',
+    } satisfies L10n,
+  },
+  /** Adresse école : à compléter par une adresse personnelle pro (cf. TODO_CONTENU.md). */
+  email: 'sergeduval.sopnghontamia@edu.ece.fr',
+  links: {
+    github: 'https://github.com/SERGE-DUVAL',
+    /** URL reconstituée depuis le CV : à vérifier. */
+    linkedin: 'https://www.linkedin.com/in/serge-duval-sop-nghontamia-400263342',
+    /** Dépôt public de ce portfolio (null tant qu'il n'est pas publié : le lien du footer est alors masqué). */
+    sourceCode: null as string | null,
+  },
+  location: { fr: 'Paris, France', en: 'Paris, France' } satisfies L10n,
+  /** Photo pro (.webp, fond neutre). null = cadre avec initiales. */
+  photo: null as string | null,
+  cv: {
+    internship: '/documents/CV_Serge_Duval_Sop_Nghontamia_Stage.pdf',
+    apprenticeship: '/documents/CV_Serge_Duval_Sop_Nghontamia_Alternance.pdf',
+  },
+  languages: [
+    { name: { fr: 'Français', en: 'French' }, level: { fr: TODO, en: TODO } },
+    { name: { fr: 'Anglais', en: 'English' }, level: { fr: 'A2', en: 'A2' } },
+  ] satisfies { name: L10n; level: L10n }[],
+  interests: { fr: 'Basketball, échecs', en: 'Basketball, chess' } satisfies L10n,
+  school: 'ECE Paris',
+  jobTarget: { fr: 'Machine Learning Engineer', en: 'Machine Learning Engineer' } satisfies L10n,
+} as const;

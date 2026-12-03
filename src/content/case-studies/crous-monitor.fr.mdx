@@ -1,0 +1,49 @@
+## Contexte et problème
+
+Projet personnel, né d'un vrai problème d'étudiant : les logements CROUS disponibles partent en quelques minutes. Plutôt que de rafraîchir la page toute la journée, j'ai construit un service qui surveille les offres **24 h/24** et m'envoie une **notification** dès qu'un logement correspondant à mes critères apparaît.
+
+## Architecture
+
+Le service interroge l'**API JSON publique** du site officiel, avec un rythme de scan modéré et **sans contourner aucune protection**.
+
+Les données passent par un pipeline découplé, chaque étape étant testable séparément :
+
+1. **récupération** des offres ;
+2. **parsing** de la réponse ;
+3. **normalisation** des données ;
+4. **filtrage** selon mes critères ;
+5. **persistance** dans SQLite (better-sqlite3), pour ne signaler que les nouveaux logements.
+
+Une **API REST** (Express, validation Zod) expose les données au frontend React, et les alertes partent en **Web Push** (VAPID).
+
+## Sécurité
+
+- En-têtes de sécurité avec Helmet, CORS configuré.
+- Limitation du nombre de requêtes (rate-limit).
+- Authentification par jeton Bearer.
+
+## Qualité et tests
+
+- TypeScript en mode strict.
+- Tests unitaires, d'intégration, d'API et de concurrence (12 fichiers de tests).
+- Scripts d'endurance pour vérifier le comportement sur la durée.
+- Journalisation avec Winston.
+
+## Déploiement
+
+- Backend sur un serveur Ubuntu (Oracle Cloud), maintenu en vie par **PM2**.
+- Frontend (React 18, Vite, Tailwind CSS, React Router) déployé sur Vercel.
+
+[À COMPLÉTER] captures d'écran de l'interface et d'une notification.
+
+## Limites
+
+[À COMPLÉTER]
+
+## Pistes d'amélioration
+
+[À COMPLÉTER]
+
+## Ce que j'ai appris
+
+[À COMPLÉTER]

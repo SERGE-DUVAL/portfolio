@@ -1,0 +1,34 @@
+## Contexte et problème
+
+Projet mené **avec l'entreprise Geominnov**, dans le cadre du programme Shift (design thinking). CasaScore (nom de code : BatiScore) aide une copropriété à comprendre son exposition aux risques climatiques et à décider collectivement des travaux.
+
+[À COMPLÉTER] taille de l'équipe et rôle exact de Serge.
+
+## Ce que fait l'application
+
+- Une **note climat de A à E** pour la copropriété : aujourd'hui, en 2030 et en 2050.
+- Un **jumeau 3D multirisque** avec vue éclatée.
+- Une **aide à la décision collective** : plan de travaux chiffré, argumentaire, vote, financement, kit d'assemblée générale.
+- Un **scanner de fissures par IA**, avec un mode manuel de secours.
+- Une page « Données et analyses » issue d'un **datamining**.
+
+## Données
+
+L'application s'appuie sur de **vraies données publiques** : sols argileux, catastrophes naturelles, projections climatiques, bâtiment, prix. Elles sont mises en cache, avec un mode secours si une source ne répond pas.
+
+## Choix techniques
+
+- React, TypeScript, Vite et Tailwind CSS côté interface.
+- Fonctions serverless Vercel : l'**API Claude** n'est appelée que côté serveur, la clé n'est jamais exposée au navigateur.
+- **IA optionnelle** : l'application fonctionne sans clé d'API.
+- Hypothèses de calcul documentées ; rapport de datamining en Python ; tests avec Vitest.
+
+## Limites
+
+- Démo : les chiffres affichés sont **indicatifs**.
+
+[À COMPLÉTER]
+
+## Ce que j'ai appris
+
+[À COMPLÉTER]

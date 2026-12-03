@@ -1,0 +1,67 @@
+import { ConfusionMatrix } from '../../components/project/ConfusionMatrix';
+
+{/* Chiffres : models/fraud_detection_model_infos.json et notebook Financial_Fraud_Intelligence.ipynb du dépôt. */}
+
+## Contexte et problème
+
+Projet du cours de Data Mining à ECE Paris, mené avec la méthode **CRISP-DM**.
+
+Le but : repérer les transactions frauduleuses par carte bancaire. La difficulté tient en un chiffre : les fraudes ne représentent que **0,172 %** des transactions. Un modèle qui répond toujours « normale » serait exact à 99,8 %, et ne détecterait aucune fraude. L'exactitude ne sert donc à rien ici : j'ai travaillé avec la **PR-AUC** et le **Recall à Precision ≥ 50 %**.
+
+## Données
+
+- Jeu de données Kaggle _Credit Card Fraud Detection_ : **284 807 transactions**, dont **492 fraudes** (0,172 %).
+- Variables V1 à V28 issues d'une ACP (anonymisation), plus le montant de la transaction.
+
+## Approche
+
+- **Deux références** pour savoir si un modèle apporte vraiment quelque chose : une règle simple (`V14 < -4,33`) et un modèle naïf.
+- **12 modèles comparés** en validation croisée stratifiée : régression logistique, KNN, arbres de décision, Random Forest, Extra Trees, AdaBoost, Gradient Boosting, HistGradientBoosting, LightGBM…
+- **4 stratégies contre le déséquilibre** comparées : aucune, pondération des classes, sous-échantillonnage 1:10, SMOTE 1:10.
+
+Modèle retenu : **Random Forest + SMOTE 1:10**.
+
+[À COMPLÉTER] tableau de comparaison des 12 modèles exporté du notebook.
+
+## Optimisation
+
+- Recherche d'hyperparamètres : 10 combinaisons × 3 plis (environ 58 minutes de calcul).
+- **Deux seuils métier** plutôt qu'un seul :
+  - un **seuil d'alerte** : la transaction est envoyée en vérification humaine ;
+  - un **seuil de blocage** : la transaction est bloquée.
+- Les seuils sont fixés à partir d'hypothèses de coût : 5 € par vérification, 500 alertes par jour.
+- Intervalles de confiance à 95 % sur les métriques.
+
+## Résultats détaillés
+
+Sur le jeu de test, classe fraude, au seuil d'alerte :
+
+| Métrique      | Valeur                                       |
+| ------------- | -------------------------------------------- |
+| PR-AUC        | 81,5 % (IC 95 % : 73,5–88,8 %)               |
+| ROC-AUC       | 98,8 %                                       |
+| Recall        | 79,7 % (59 fraudes détectées sur 74)         |
+| Precision     | 53,2 %                                       |
+| F1            | 63,8 %                                       |
+| Faux positifs | 52 sur 56 672 transactions normales (0,09 %) |
+
+<ConfusionMatrix locale="fr" tp={59} fn={15} fp={52} tn={56620} />
+
+Le modèle est servi par une **API Django testée**, avec une interface locale en Tkinter.
+
+[À COMPLÉTER] courbe précision-rappel exportée du notebook.
+
+## Limites
+
+- Environ **20 % des fraudes ne sont pas détectées** (15 sur 74 dans le test).
+- Au seuil d'alerte, la précision est de 53 % : **une alerte sur deux est fausse**. C'est un choix assumé, puisque chaque alerte est vérifiée par un humain.
+- Données de 2013 anonymisées par ACP : impossible de créer des variables métier (historique du client, commerçant, localisation…).
+- Seulement 74 fraudes dans le jeu de test, d'où des intervalles de confiance larges.
+
+## Pistes d'amélioration
+
+[À COMPLÉTER]
+
+## Ce que j'ai appris
+
+[À COMPLÉTER]

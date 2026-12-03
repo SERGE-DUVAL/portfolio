@@ -1,0 +1,67 @@
+import { ConfusionMatrix } from '../../components/project/ConfusionMatrix';
+
+{/* Figures: models/fraud_detection_model_infos.json and the Financial_Fraud_Intelligence.ipynb notebook in the repository. */}
+
+## Context and problem
+
+A project for the Data Mining course at ECE Paris, following the **CRISP-DM** method.
+
+The goal: flag fraudulent credit card transactions. The difficulty fits in one number: fraud accounts for only **0.172%** of transactions. A model that always answers “legitimate” would be 99.8% accurate and would catch no fraud at all. Accuracy is useless here, so I worked with **PR-AUC** and **Recall at Precision ≥ 50%**.
+
+## Data
+
+- Kaggle _Credit Card Fraud Detection_ dataset: **284,807 transactions**, including **492 frauds** (0.172%).
+- Features V1 to V28 come from a PCA (anonymisation), plus the transaction amount.
+
+## Approach
+
+- **Two baselines** to check whether a model really adds value: a simple rule (`V14 < -4.33`) and a naive model.
+- **12 models compared** with stratified cross-validation: logistic regression, KNN, decision trees, Random Forest, Extra Trees, AdaBoost, Gradient Boosting, HistGradientBoosting, LightGBM…
+- **4 imbalance strategies** compared: none, class weighting, 1:10 undersampling, 1:10 SMOTE.
+
+Selected model: **Random Forest + 1:10 SMOTE**.
+
+[À COMPLÉTER] comparison table of the 12 models exported from the notebook.
+
+## Optimisation
+
+- Hyperparameter search: 10 combinations × 3 folds (about 58 minutes of compute).
+- **Two business thresholds** instead of one:
+  - an **alert threshold**: the transaction is sent for human review;
+  - a **block threshold**: the transaction is blocked.
+- The thresholds are set from cost assumptions: €5 per review, 500 alerts per day.
+- 95% confidence intervals on the metrics.
+
+## Detailed results
+
+On the test set, fraud class, at the alert threshold:
+
+| Metric          | Value                                            |
+| --------------- | ------------------------------------------------ |
+| PR-AUC          | 81.5% (95% CI: 73.5–88.8%)                       |
+| ROC-AUC         | 98.8%                                            |
+| Recall          | 79.7% (59 of 74 frauds detected)                 |
+| Precision       | 53.2%                                            |
+| F1              | 63.8%                                            |
+| False positives | 52 out of 56,672 legitimate transactions (0.09%) |
+
+<ConfusionMatrix locale="en" tp={59} fn={15} fp={52} tn={56620} />
+
+The model is served by a **tested Django API**, with a local Tkinter interface.
+
+[À COMPLÉTER] precision-recall curve exported from the notebook.
+
+## Limitations
+
+- About **20% of frauds go undetected** (15 out of 74 in the test set).
+- At the alert threshold, precision is 53%: **one alert in two is a false alarm**. This is a deliberate trade-off, since every alert is reviewed by a human.
+- 2013 data anonymised by PCA: no way to engineer business features (customer history, merchant, location…).
+- Only 74 frauds in the test set, hence wide confidence intervals.
+
+## Possible improvements
+
+[À COMPLÉTER]
+
+## What I learned
+
+[À COMPLÉTER]

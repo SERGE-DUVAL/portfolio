@@ -1,4 +1,4 @@
-import { contactPayloadSchema, fieldErrors } from './contactSchema';
+import { contactPayloadSchema, fieldErrors } from './contactSchema.js';
 
 export interface ContactEnv {
   RESEND_API_KEY?: string;

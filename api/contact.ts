@@ -1,4 +1,4 @@
-import { handleContact } from '../src/lib/contactHandler';
+import { handleContact } from '../src/lib/contactHandler.js';
 
 /** Fonction serverless Vercel : POST /api/contact. Les clés ne sont lues que côté serveur. */
 export async function POST(request: Request): Promise<Response> {

@@ -1,4 +1,4 @@
-import { TODO, type L10n } from './types';
+import type { L10n } from './types';
 
 export const site = {
   name: 'Serge Duval Sop Nghontamia',
@@ -19,8 +19,8 @@ export const site = {
   } satisfies L10n,
   availability: {
     internship: {
-      fr: `Stage de Bachelor 3 — ${TODO} période exacte`,
-      en: `Bachelor 3 internship — ${TODO} exact dates`,
+      fr: 'Stage de Bachelor 3 — à partir d’avril 2027, 4 à 5 mois',
+      en: 'Bachelor 3 internship — from April 2027, 4 to 5 months',
     } satisfies L10n,
     apprenticeship: {
       fr: 'Alternance 2027–2028 — rythme 1 mois entreprise / 1 mois ECE Paris',
@@ -31,24 +31,24 @@ export const site = {
       en: 'AI · Machine Learning · Data Science · Python / Back-end — Île-de-France and neighbouring regions',
     } satisfies L10n,
   },
-  /** Adresse école : à compléter par une adresse personnelle pro (cf. TODO_CONTENU.md). */
+  /** Adresse école confirmée par Serge (prévoir une adresse personnelle pro avant la fin du cursus). */
   email: 'sergeduval.sopnghontamia@edu.ece.fr',
   links: {
     github: 'https://github.com/SERGE-DUVAL',
-    /** URL reconstituée depuis le CV : à vérifier. */
-    linkedin: 'https://www.linkedin.com/in/serge-duval-sop-nghontamia-400263342',
+    /** Confirmée par Serge. */
+    linkedin: 'https://www.linkedin.com/in/serge-duval-sop-nghontamia-400263342/',
     /** Dépôt public de ce portfolio (null tant qu'il n'est pas publié : le lien du footer est alors masqué). */
     sourceCode: null as string | null,
   },
   location: { fr: 'Paris, France', en: 'Paris, France' } satisfies L10n,
   /** Photo pro (.webp, fond neutre). null = cadre avec initiales. */
-  photo: null as string | null,
+  photo: '/images/profile.webp' as string | null,
   cv: {
     internship: '/documents/CV_Serge_Duval_Sop_Nghontamia_Stage.pdf',
     apprenticeship: '/documents/CV_Serge_Duval_Sop_Nghontamia_Alternance.pdf',
   },
   languages: [
-    { name: { fr: 'Français', en: 'French' }, level: { fr: TODO, en: TODO } },
+    { name: { fr: 'Français', en: 'French' }, level: { fr: 'Courant', en: 'Fluent' } },
     { name: { fr: 'Anglais', en: 'English' }, level: { fr: 'A2', en: 'A2' } },
   ] satisfies { name: L10n; level: L10n }[],
   interests: { fr: 'Basketball, échecs', en: 'Basketball, chess' } satisfies L10n,

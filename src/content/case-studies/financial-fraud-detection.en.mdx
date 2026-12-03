@@ -1,67 +1,120 @@
 import { ConfusionMatrix } from '../../components/project/ConfusionMatrix';
+import { Figure } from '../../components/project/Figure';
 
-{/* Figures: models/fraud_detection_model_infos.json and the Financial_Fraud_Intelligence.ipynb notebook in the repository. */}
+{/* Single source: notebooks/Financial_Fraud_Intelligence.ipynb and models/fraud_detection_model_infos.json in the repository. */}
 
 ## Context and problem
 
-A project for the Data Mining course at ECE Paris, following the **CRISP-DM** method.
+A Data Mining course project at ECE Paris (Bachelor 3 in AI), in a team of 3, following the **CRISP-DM** method. I handled the exploratory analysis, the model comparison and the tuning of the selected model.
 
-The goal: flag fraudulent credit card transactions. The difficulty fits in one number: fraud accounts for only **0.172%** of transactions. A model that always answers “legitimate” would be 99.8% accurate and would catch no fraud at all. Accuracy is useless here, so I worked with **PR-AUC** and **Recall at Precision ≥ 50%**.
+The goal: **catch as many credit card frauds as possible** without exceeding what a team of analysts can review. The difficulty fits in one number: fraud accounts for only **0.172%** of transactions. Always answering “legitimate” would give 99.83% accuracy without catching a single fraud. Models are therefore compared on **recall at precision ≥ 50%**.
+
+Business assumptions set from the start: a missed fraud costs its amount, a review costs €5, and the team can handle 500 alerts per day.
 
 ## Data
 
-- Kaggle _Credit Card Fraud Detection_ dataset: **284,807 transactions**, including **492 frauds** (0.172%).
-- Features V1 to V28 come from a PCA (anonymisation), plus the transaction amount.
+- Kaggle _Credit Card Fraud Detection_ dataset: **284,807 transactions** over 48 hours, including **492 frauds** (0.172%).
+- Features V1 to V28 come from a PCA (anonymisation), plus amount and time. No missing values; 1,081 duplicates removed.
+- **Time-based split**: training on the oldest 80% of transactions, testing on the most recent 20% (the last 7.7 hours, 74 frauds), kept aside until the very end. In production a model predicts the future from the past: a random split would be too optimistic.
+- Engineered features: log of the amount, hour of day encoded on a circle. Everything sits in a **Pipeline**, refitted on each fold: no data leakage.
 
 ## Approach
 
-- **Two baselines** to check whether a model really adds value: a simple rule (`V14 < -4.33`) and a naive model.
-- **12 models compared** with stratified cross-validation: logistic regression, KNN, decision trees, Random Forest, Extra Trees, AdaBoost, Gradient Boosting, HistGradientBoosting, LightGBM…
-- **4 imbalance strategies** compared: none, class weighting, 1:10 undersampling, 1:10 SMOTE.
+Two baselines before any Machine Learning, then **15 supervised algorithms** with 5-fold stratified cross-validation.
 
-Selected model: **Random Forest + 1:10 SMOTE**.
+| Model                                | Recall at precision ≥ 50% | PR-AUC    |
+| ------------------------------------ | ------------------------- | --------- |
+| **Random Forest** (selected)         | **0.867**                 | 0.846     |
+| Extra Trees                          | 0.865                     | **0.851** |
+| XGBoost                              | 0.865                     | 0.843     |
+| Hist Gradient Boosting               | 0.855                     | 0.737     |
+| LightGBM                             | 0.850                     | 0.824     |
+| Logistic Regression (baseline model) | 0.840                     | 0.711     |
+| Simple rule “V14 < −4.33”            | 0.754                     | 0.601     |
+| Isolation Forest (unsupervised)      | 0.030                     | 0.187     |
 
-[À COMPLÉTER] comparison table of the 12 models exported from the notebook.
+The top three are practically tied (the gap is a single fraud). Good models clearly beat the simple rule, and without labels (Isolation Forest) almost nothing is found.
+
+<Figure
+  src="/images/projects/financial-fraud-detection/classement-modeles.webp"
+  alt="Bar chart: recall at precision ≥ 50% for the 15 algorithms, the simple rule and the Isolation Forest"
+  caption="Ranking on out-of-fold predictions on the training set (chart from the notebook, in French)."
+  width={890}
+  height={690}
+/>
+
+**4 imbalance strategies** compared on Random Forest:
+
+| Strategy                    | Recall at precision ≥ 50% | PR-AUC    |
+| --------------------------- | ------------------------- | --------- |
+| **SMOTE (1:10)** (selected) | **0.867**                 | **0.855** |
+| Class weighting             | 0.867                     | 0.846     |
+| No correction               | 0.860                     | 0.839     |
+| Undersampling (1:10)        | 0.855                     | 0.730     |
+
+SMOTE runs **inside** the Pipeline, on training folds only: synthetic frauds never end up in the evaluation data.
 
 ## Optimisation
 
-- Hyperparameter search: 10 combinations × 3 folds (about 58 minutes of compute).
-- **Two business thresholds** instead of one:
-  - an **alert threshold**: the transaction is sent for human review;
-  - a **block threshold**: the transaction is blocked.
-- The thresholds are set from cost assumptions: €5 per review, 500 alerts per day.
-- 95% confidence intervals on the metrics.
+- **Hyperparameters**: `RandomizedSearchCV`, 10 combinations × 3 folds (58 minutes). A very small gain (+0.003 recall, i.e. one fraud): the defaults were already good.
+- **Cost-driven threshold**, not 0.5: the alert threshold minimises total cost (reviews + missed frauds) while staying under 500 alerts per day. A higher block threshold guarantees at least 90% true frauds. Hence a 3-level decision:
+
+| Score                   | Decision                                 |
+| ----------------------- | ---------------------------------------- |
+| ≥ 0.614                 | Block the transaction                    |
+| between 0.233 and 0.614 | Review: an analyst contacts the customer |
+| < 0.233                 | Accept                                   |
+
+All thresholds are chosen on the training set, never on the test set.
 
 ## Detailed results
 
-On the test set, fraud class, at the alert threshold:
+A **single** evaluation on the last 7.7 hours (56,746 unseen transactions, including 74 frauds):
 
-| Metric          | Value                                            |
-| --------------- | ------------------------------------------------ |
-| PR-AUC          | 81.5% (95% CI: 73.5–88.8%)                       |
-| ROC-AUC         | 98.8%                                            |
-| Recall          | 79.7% (59 of 74 frauds detected)                 |
-| Precision       | 53.2%                                            |
-| F1              | 63.8%                                            |
-| False positives | 52 out of 56,672 legitimate transactions (0.09%) |
+|               | **Random Forest (threshold 0.233)** | Random Forest (threshold 0.5) | Logistic Regression | V14 rule |
+| ------------- | ----------------------------------- | ----------------------------- | ------------------- | -------- |
+| Frauds caught | **59 / 74**                         | 56 / 74                       | 55 / 74             | 50 / 74  |
+| False alerts  | 52                                  | 10                            | 20                  | 42       |
+| Recall        | **79.7%**                           | 75.7%                         | 74.3%               | 67.6%    |
+| Precision     | 53.2%                               | 84.8%                         | 73.3%               | 54.3%    |
+| PR-AUC        | **0.815**                           | 0.815                         | 0.757               | 0.639    |
+| Total cost    | **€2,953**                          | €2,968                        | €3,014              | €4,626   |
 
 <ConfusionMatrix locale="en" tp={59} fn={15} fp={52} tn={56620} />
 
-The model is served by a **tested Django API**, with a local Tkinter interface.
+- 95% confidence interval (bootstrap): recall from 70% to 89%, PR-AUC from 0.74 to 0.89.
+- **Financial impact** (under the cost assumptions): without a model, the 74 test frauds mean €7,728 lost. With the model, total cost drops to €2,953, a **62% saving**.
+- **SHAP**: V14, V17, V12 and V10 drive most decisions — the same features spotted during exploratory analysis.
 
-[À COMPLÉTER] precision-recall curve exported from the notebook.
+<Figure
+  src="/images/projects/financial-fraud-detection/courbes-roc-pr.webp"
+  alt="ROC and precision-recall curves on the test set: Random Forest, Logistic Regression and V14 rule, with the selected threshold"
+  caption="ROC and precision-recall curves on the test set. The green dot marks the selected threshold."
+  width={1490}
+  height={540}
+/>
+
+The exported model (full pipeline + thresholds) is served by a **tested Django API**, with a local Tkinter interface. For each transaction it returns a score and the accept / review / block decision.
 
 ## Limitations
 
-- About **20% of frauds go undetected** (15 out of 74 in the test set).
-- At the alert threshold, precision is 53%: **one alert in two is a false alarm**. This is a deliberate trade-off, since every alert is reviewed by a human.
-- 2013 data anonymised by PCA: no way to engineer business features (customer history, merchant, location…).
-- Only 74 frauds in the test set, hence wide confidence intervals.
+- **Few frauds**: 74 in the test set, so each fraud weighs 1.4 points of recall.
+- **Initial targets missed**: 79.7% recall for an 80% target, and 37 ms prediction time for a 10 ms target.
+- **Instability over time**: in the last test period, only 6 frauds out of 11 are caught.
+- **Missed frauds look like legitimate transactions** (median score 0.027): no reasonable threshold would catch them with these features.
+- Two days of 2013 data, anonymised, with no customer or card identifier: behavioural features cannot be built.
+- Hypothetical costs: the threshold must be recomputed with a bank's real costs.
 
 ## Possible improvements
 
-[À COMPLÉTER]
+- Cut prediction time: XGBoost performs as well here and is much faster.
+- Add behavioural features (customer habits, card usage frequency): the only way to catch frauds that look legitimate.
+- Weight training by amount: missed frauds tend to be large.
+- Retrain regularly and monitor alert volume and score distribution.
+- Calibrate probabilities so the score reads directly as a fraud probability.
 
-## What I learned
+## What I take away
 
-[À COMPLÉTER]
+- **Accuracy is misleading** on imbalanced data: models must be compared at equal precision.
+- **The threshold is a business decision**: it depends on the cost of a review and the team's capacity.
+- **A random split overestimates performance**: 72% precision versus 53% with a time-based split. A model must be evaluated on the future.

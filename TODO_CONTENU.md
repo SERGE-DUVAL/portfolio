@@ -1,47 +1,49 @@
-# TODO contenu — à fournir par Serge
+# TODO contenu — à fournir ou à décider par Serge
 
-Tout ce qui figure ici s'affiche aujourd'hui sur le site en `[À COMPLÉTER]` (ou est masqué).
-`npm run build && npm run check:content` refuse la mise en ligne tant qu'il en reste.
+Ce qui manque s'affiche sur le site en `[À COMPLÉTER]` (ou est masqué).
+`npm run build && npm run check:content` liste tout ce qui bloque encore.
 
-## Bloquant pour la mise en ligne
+## Reçu le 04/12/2026
 
-| # | Quoi | Où le mettre |
-|---|---|---|
-| 1 | Les 2 CV en PDF (versions corrigées) | `public/documents/CV_Serge_Duval_Sop_Nghontamia_Stage.pdf` et `..._Alternance.pdf` |
-| 2 | Photo professionnelle (fond neutre, HD, carrée) | `public/images/profile.webp`, puis `photo: '/images/profile.webp'` dans `src/content/site.ts` |
-| 3 | Période exacte du stage de B3 (début, durée) | `availability.internship` dans `src/content/site.ts` |
-| 4 | Adresse e-mail personnelle pro (l'adresse ECE expirera) ; confirmer l'URL LinkedIn | `email`, `links.linkedin` dans `site.ts` |
-| 5 | Niveau de français à afficher (conseil : « courant » ou « langue maternelle ») | `languages` dans `site.ts` |
-| 13 | Nom de domaine (ex. `sergeduval.dev`) | `url` dans `site.ts` (remplace `https://example.com`) |
-| — | URL du dépôt GitHub public de ce portfolio | `links.sourceCode` dans `site.ts` |
-| — | Images Open Graph 1200×630 + `apple-touch-icon.png` (180×180) | `public/images/og/home.png`, `public/images/og/{slug}.png`, `public/apple-touch-icon.png` |
+- Stage de B3 : à partir d'avril 2027, 4 à 5 mois ✅
+- E-mail (adresse ECE) et URL LinkedIn confirmés ✅
+- Les 2 CV en PDF ✅ (`public/documents/`)
+- Photo : extraite du CV ✅ (`public/images/profile.webp`)
+- Rôles : « je faisais tout, sauf dans certains projets ; le CV dit ce que je faisais » ✅
+- Français : « courant » (repris du CV) ✅
 
-## Compétences
+## Vérifié sur GitHub le 04/12/2026
 
-6. Confirmer le niveau des compétences marquées `toConfirm: true` dans `src/content/skills.ts` (affichées « En apprentissage » d'ici là) : Java, C, C#, C++, régression et clustering, NestJS, MySQL, PostgreSQL, Oracle PL/SQL, Agile/Scrum, UML, Merise, analyse des besoins, design thinking.
-7. Certifications réellement obtenues (s'il y en a) → `src/content/certifications.ts`.
+- **Fraud Detection** : équipe de 3 (notebook) ; 15 algorithmes comparés (et pas 12) ; chiffres, tableaux et graphiques repris du notebook. Les chiffres du CV (« Extra Trees + GridSearchCV, F1 84,95 %, AP 81,66 % ») **n'existent nulle part dans le dépôt** : le site affiche ceux du dépôt.
+- **E-commerce Sport** : équipe de 6 (README), projet Keyce.
+- **CROUS Monitor** : 71 tests backend + 15 tests frontend. ⚠️ **La démo ne fonctionne plus** (« Connexion à l'API impossible » : le backend Oracle Cloud ne répond pas). Lien démo retiré du site.
+- **Parchemin Réussite** : ⚠️ le site et le README disent « **Famille** Tepomo », le CV dit « **association** TEPOMO ». À clarifier : c'est l'argument « je livre pour de vrais clients ».
+- **Analyse HELLO COMMERCE** : le README décrit l'analyse de commandes de restaurants (JSON), avec CRUD et exports CSV/Excel/JSON.
+- **Démos** CasaScore et Parchemin : en ligne.
 
-## Projets
+## Encore à fournir ou décider
 
-8. **Fraud Detection**
-   - ⚠️ **Quels chiffres sont les bons ?** Le CV annonce « Extra Trees + GridSearchCV, F1 84,95 %, AP 81,66 % », introuvable dans le dépôt. Le site affiche pour l'instant les chiffres du dépôt (`models/fraud_detection_model_infos.json` : PR-AUC 81,5 %, Recall 79,7 %, Precision 53,2 %). Aligner le CV ensuite.
-   - Individuel ou en groupe ? Rôle exact → `role` dans `src/content/projects.ts`.
-   - Graphiques exportés du notebook (courbe PR) et tableau de comparaison des 12 modèles → `src/content/case-studies/financial-fraud-detection.*.mdx`.
-   - Sections « Pistes d'amélioration » et « Ce que j'ai appris ».
-   - Résultats au **seuil de blocage** (seuls ceux du seuil d'alerte sont connus).
-8 bis. **CasaScore** — taille de l'équipe, rôle exact, captures, vérification manuelle de la démo. Le projet est en `published: false` : passer à `true` une fois ces points réglés.
-8 ter. **CROUS Monitor** — vérifier que la démo fonctionne (sinon retirer `links.demo`), captures, sections « Limites », « Pistes d'amélioration », « Ce que j'ai appris ».
-8 quater. **Restaurant Management** — contexte (académique ? groupe ?) et rôle.
-9. **SOP** — exemple de code (10–15 lignes) + sa sortie → `codeSample` dans `projects.ts` ; fonctionnalités du langage ; tests existants.
-10. **E-commerce Sport** — confirmer que le front React n'a pas été fait par Serge, captures.
-11. **Parchemin Réussite** — besoin initial de l'association (`problem`), usage réel (nombre de parchemins / utilisateurs), captures.
-—. **Analyse HELLO COMMERCE** — besoin de l'association (`problem`).
-12. Captures d'écran de tous les projets → `public/images/projects/{slug}/cover.webp` puis `cover.src` dans `projects.ts`.
+| Quoi | Où |
+|---|---|
+| **CasaScore** : seul ou en équipe ? Ton rôle exact ? Le projet est prêt mais masqué (`published: false`) tant que ce n'est pas précisé | `projects.ts` + `case-studies/casascore.*.mdx` |
+| **Restaurant Management** : projet académique ou personnel ? seul ou en groupe ? | `context`, `role` dans `projects.ts` |
+| **SOP** : lancer `python runner.py test.sop` et copier la sortie des lignes affichées | `codeSample.output` dans `projects.ts` |
+| **CROUS Monitor** : relancer le backend (ou garder sans démo) ; captures d'écran avec des logements ; « Pistes d'amélioration » et « Ce que j'ai appris » | `projects.ts`, `case-studies/crous-monitor.*.mdx` |
+| Captures pour E-commerce, SOP, Analyse, Restaurant | `public/images/projects/{slug}/cover.webp` |
+| Nom de domaine définitif (sinon l'URL Vercel) | `url` dans `site.ts` |
+| URL du dépôt GitHub de ce portfolio | `links.sourceCode` dans `site.ts` |
+| Variables Vercel du formulaire de contact | voir README, section Déploiement |
+| Niveau des compétences `toConfirm: true` (affichées « En apprentissage ») | `skills.ts` |
+| Certifications obtenues (s'il y en a) | `certifications.ts` |
 
-## Déjà reçu
+## À corriger dans les CV (ils sont téléchargeables sur le site)
 
-Parcours et dates, rythme d'alternance, liens GitHub et démo, stacks, contextes des projets, anglais A2.
+- Fraud Detection : remplacer « Extra Trees + GridSearchCV, F1 84,95 %, AP 81,66 % » par les chiffres du dépôt (Random Forest + SMOTE, recall 79,7 %, PR-AUC 0,815), et préciser « équipe de 3 ».
+- **CV Stage** : le profil parle d'« alternance dès la rentrée 2027 » ; la disponibilité dit « à définir » alors que c'est avril 2027, 4 à 5 mois.
+- Retirer « Assistant IA » (projet trop léger à côté des autres), et Angular / Spring Boot du CV Stage s'ils ne sont prouvés par aucun projet.
+- « Français B2 » → « Français courant ».
+- Les CV affichent ton numéro de téléphone : c'est voulu (le site, lui, ne l'affiche pas).
 
-## Nettoyage GitHub (avant la mise en ligne)
+## Nettoyage GitHub (avant de diffuser le lien)
 
-Voir `CLAUDE.md` §16 : conflit Git dans le README de Fraud Detection, `node_modules_old` dans e-commerce_sport, `.exe`/`build`/`dist` dans mon_language, fichiers de dépannage dans restaurant-management-system, `.env` dans Analyse_de_donne_complete, dépôts vides à archiver, bio et dépôts épinglés.
+Voir `CLAUDE.md` §16 : conflit Git (`<<<<<<< HEAD`) en tête du README de Financial_Fraud_detection, `TEAM_CONTRIBUTION.md` vide, `node_modules_old` dans e-commerce_sport, `.exe`/`build`/`dist` dans mon_language, fichiers de dépannage dans restaurant-management-system, `.env` dans Analyse_de_donne_complete, dépôts vides à archiver, bio et dépôts épinglés.

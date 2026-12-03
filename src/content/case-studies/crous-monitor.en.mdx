@@ -4,7 +4,7 @@ A personal project born from a real student problem: available CROUS student hou
 
 ## Architecture
 
-The service queries the official site's **public JSON API**, with a moderate polling rate and **without bypassing any protection**.
+The service queries the official site's **public JSON API**, the one the site itself calls from the browser. Polling is deliberately moderate (every 5 minutes by default, 3 minutes minimum) and **bypasses no protection**: no CAPTCHA, no authentication, no anti-bot.
 
 Data flows through a decoupled pipeline, where each step can be tested on its own:
 
@@ -14,7 +14,9 @@ Data flows through a decoupled pipeline, where each step can be tested on its ow
 4. **filtering** against my criteria;
 5. **persisting** to SQLite (better-sqlite3), so that only new housing is reported.
 
-A **REST API** (Express, Zod validation) serves the data to the React frontend, and alerts are sent through **Web Push** (VAPID).
+A **REST API** (Express, Zod validation) serves the data to a React dashboard, and alerts are sent through **Web Push** (VAPID). The pipeline is decoupled: if the CROUS data format changes, only the scraper and the normaliser need updating.
+
+The SQLite database (WAL mode) creates and migrates itself at startup, and a uniqueness constraint guarantees **zero duplicate notifications**.
 
 ## Security
 
@@ -25,20 +27,23 @@ A **REST API** (Express, Zod validation) serves the data to the React frontend, 
 ## Quality and testing
 
 - TypeScript in strict mode.
-- Unit, integration, API and concurrency tests (12 test files).
-- Endurance scripts to check long-running behaviour.
+- **71 backend tests**: parsing, normalisation on a real response, filters, detection of new / reappeared / removed housing, notification deduplication, API (authentication, validation, rate limiting), persistence after restart, no overlap between two scans.
+- **15 frontend tests** (Vitest + Testing Library): filtering and sorting, dashboard rendering, “API unreachable” banner, notification permission flow.
+- An accelerated **endurance test** (memory, concurrency, deduplication) and an end-to-end test against the real CROUS site.
+- A **simulator mode** to test everything without ever calling the CROUS.
 - Logging with Winston.
 
 ## Deployment
 
-- Backend on an Ubuntu server (Oracle Cloud), kept alive by **PM2**.
+- Backend on an Ubuntu server (Oracle Cloud), with PM2 or systemd, Nginx + Certbot, firewall, backups and automatic restart.
 - Frontend (React 18, Vite, Tailwind CSS, React Router) deployed on Vercel.
 
 [À COMPLÉTER] screenshots of the interface and of a notification.
 
 ## Limitations
 
-[À COMPLÉTER]
+- **Receiving** a Web Push notification requires a real browser over HTTPS: automated tests cover subscription and sending; delivery is checked by hand (tested on Chromium).
+- The service depends on the CROUS API format: a change on their side means adapting the scraper and the normaliser.
 
 ## Possible improvements
 

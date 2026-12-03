@@ -55,27 +55,35 @@ export const projects: Project[] = [
       en: '4 out of 5 frauds detected among 284,807 transactions (0.17% fraud), with two thresholds designed for the business.',
     },
     category: { fr: 'Machine Learning', en: 'Machine Learning' },
-    context: { fr: 'Projet académique — ECE Paris', en: 'Academic project — ECE Paris' },
+    context: {
+      fr: 'Projet académique — ECE Paris, équipe de 3',
+      en: 'Academic project — ECE Paris, team of 3',
+    },
     contextKind: 'academic',
     filters: ['ai-data'],
-    role: todo({ fr: 'individuel ou en groupe ? rôle exact', en: 'solo or team? exact role' }),
+    role: {
+      fr: 'Analyse exploratoire, comparaison des modèles de classification et optimisation du modèle retenu.',
+      en: 'Exploratory analysis, comparison of classification models and tuning of the selected model.',
+    },
     problem: {
       fr: 'Détecter les fraudes à la carte bancaire alors qu’elles ne représentent que 0,172 % des transactions : un modèle qui répond toujours « normal » serait exact à 99,8 % et totalement inutile.',
       en: 'Detect credit card fraud when it accounts for only 0.172% of transactions: a model that always answers “legitimate” would be 99.8% accurate and completely useless.',
     },
     features: {
       fr: [
-        '12 modèles comparés en validation croisée stratifiée (Recall à Precision ≥ 50 %, PR-AUC)',
-        '4 stratégies de déséquilibre comparées : aucune, pondération, sous-échantillonnage 1:10, SMOTE 1:10',
-        'Deux seuils métier : alerte (vérification humaine) et blocage',
-        'Intervalles de confiance à 95 % sur les métriques',
+        '15 algorithmes supervisés comparés en validation croisée stratifiée, face à une règle métier simple et un Isolation Forest',
+        'Découpage temporel (le passé pour prédire le futur) et Pipeline sans fuite de données',
+        '4 stratégies contre le déséquilibre comparées : aucune, pondération, sous-échantillonnage, SMOTE',
+        'Seuils choisis par le coût : accepter, vérifier ou bloquer',
+        'Intervalles de confiance (bootstrap), explication SHAP, analyse des erreurs',
         'Modèle servi par une API Django testée + interface Tkinter',
       ],
       en: [
-        '12 models compared with stratified cross-validation (Recall at Precision ≥ 50%, PR-AUC)',
-        '4 imbalance strategies compared: none, class weighting, 1:10 undersampling, 1:10 SMOTE',
-        'Two business thresholds: alert (human review) and block',
-        '95% confidence intervals on the metrics',
+        '15 supervised algorithms compared with stratified cross-validation, against a simple business rule and an Isolation Forest',
+        'Time-based split (the past predicts the future) and a leak-free Pipeline',
+        '4 imbalance strategies compared: none, class weighting, undersampling, SMOTE',
+        'Cost-driven thresholds: accept, review or block',
+        'Bootstrap confidence intervals, SHAP explanations, error analysis',
         'Model served by a tested Django API + Tkinter interface',
       ],
     },
@@ -92,23 +100,34 @@ export const projects: Project[] = [
       'django',
       'tkinter',
     ],
-    // Source : models/fraud_detection_model_infos.json (classe fraude, seuil d'alerte, jeu de test).
+    // Sources : models/fraud_detection_model_infos.json et section 5.1 du notebook (jeu de test, seuil d'alerte).
     metrics: [
-      { label: { fr: 'PR-AUC', en: 'PR-AUC' }, value: { fr: '81,5 %', en: '81.5%' } },
       {
         label: { fr: 'Recall (59 fraudes sur 74)', en: 'Recall (59 of 74 frauds)' },
         value: { fr: '79,7 %', en: '79.7%' },
       },
-      { label: { fr: 'Precision', en: 'Precision' }, value: { fr: '53,2 %', en: '53.2%' } },
-      { label: { fr: 'ROC-AUC', en: 'ROC-AUC' }, value: { fr: '98,8 %', en: '98.8%' } },
+      { label: { fr: 'PR-AUC', en: 'PR-AUC' }, value: { fr: '0,815', en: '0.815' } },
+      {
+        label: { fr: 'Fausses alertes (52 sur 56 672)', en: 'False alerts (52 of 56,672)' },
+        value: { fr: '0,09 %', en: '0.09%' },
+      },
+      {
+        label: {
+          fr: 'Coût total vs sans modèle (hypothèses de coût)',
+          en: 'Total cost vs no model (cost assumptions)',
+        },
+        value: { fr: '−62 %', en: '−62%' },
+      },
     ],
     links: { github: `${GITHUB}/Financial_Fraud_detection`, caseStudy: true },
     cover: {
+      src: '/images/projects/financial-fraud-detection/cover.webp',
       alt: {
-        fr: 'Capture du projet Financial Fraud Intelligence',
-        en: 'Screenshot of the Financial Fraud Intelligence project',
+        fr: 'Classement des modèles selon le recall à précision ≥ 50 % : Random Forest, Extra Trees et XGBoost en tête',
+        en: 'Model ranking by recall at precision ≥ 50%: Random Forest, Extra Trees and XGBoost on top',
       },
     },
+    period: '2026',
   },
   {
     slug: 'casascore',
@@ -153,7 +172,11 @@ export const projects: Project[] = [
       caseStudy: true,
     },
     cover: {
-      alt: { fr: 'Capture de l’application CasaScore', en: 'Screenshot of the CasaScore app' },
+      src: '/images/projects/casascore/cover.webp',
+      alt: {
+        fr: 'Page d’accueil de CasaScore : score climat D aujourd’hui, E en 2050, et jumeau 3D de l’immeuble',
+        en: 'CasaScore home page: climate score D today, E in 2050, and 3D twin of the building',
+      },
     },
     notes: [
       { fr: 'Démo — chiffres indicatifs', en: 'Demo — indicative figures' },
@@ -187,13 +210,13 @@ export const projects: Project[] = [
         'Surveillance 24 h/24 via l’API JSON publique du site officiel, scan modéré sans contourner de protection',
         'Pipeline découplé : récupération → parsing → normalisation → filtrage → persistance (SQLite)',
         'API REST sécurisée (Helmet, CORS, rate-limit, auth Bearer) et notifications Web Push',
-        'Tests unitaires, d’intégration, d’API et de concurrence ; scripts d’endurance',
+        '86 tests automatisés (71 côté backend, 15 côté frontend) et un test d’endurance',
       ],
       en: [
         '24/7 monitoring through the official site’s public JSON API, with moderate polling and no protection bypass',
         'Decoupled pipeline: fetching → parsing → normalisation → filtering → persistence (SQLite)',
         'Secured REST API (Helmet, CORS, rate limiting, Bearer auth) and Web Push notifications',
-        'Unit, integration, API and concurrency tests; endurance scripts',
+        '86 automated tests (71 backend, 15 frontend) and an endurance test',
       ],
     },
     stack: [
@@ -210,12 +233,10 @@ export const projects: Project[] = [
       'tailwind',
       'react-router',
       'vercel',
+      'testing',
     ],
-    links: {
-      github: `${GITHUB}/crous-monitor`,
-      demo: 'https://frontend-eta-five-piqzfsqalc.vercel.app',
-      caseStudy: true,
-    },
+    // Démo (https://frontend-eta-five-piqzfsqalc.vercel.app) retirée le 04/12/2026 : le backend ne répondait plus.
+    links: { github: `${GITHUB}/crous-monitor`, caseStudy: true },
     cover: {
       alt: {
         fr: 'Capture de l’interface de CROUS Monitor',
@@ -238,22 +259,27 @@ export const projects: Project[] = [
     contextKind: 'association',
     filters: ['web-backend'],
     role: {
-      fr: 'Développement et déploiement de l’application.',
-      en: 'Developed and deployed the application.',
+      fr: 'Conception, développement et déploiement de l’application.',
+      en: 'Designed, developed and deployed the application.',
     },
-    problem: todo({ fr: 'besoin initial de l’association', en: 'the association’s initial need' }),
+    problem: {
+      fr: 'Féliciter chaque élève avec un parchemin de réussite personnalisé, partageable par un simple lien et prêt à imprimer.',
+      en: 'Congratulate each pupil with a personalised certificate of achievement, shareable through a simple link and ready to print.',
+    },
     features: {
       fr: [
-        'Génération automatisée de parchemins scolaires personnalisés',
-        'Gestion des parcours scolaires',
-        'Génération de documents',
-        'Authentification',
+        'Deux types de parchemin : diplôme obtenu ou passage en classe supérieure',
+        'Un lien public unique par élève, consultable sans compte',
+        'PDF recto verso généré dans le navigateur et partage natif sur téléphone',
+        'Espace d’administration protégé (mot de passe haché avec bcrypt)',
+        'Données stockées dans un Vercel Blob privé, lisibles uniquement via le serveur',
       ],
       en: [
-        'Automated generation of personalised school certificates',
-        'School track management',
-        'Document generation',
-        'Authentication',
+        'Two certificate types: diploma obtained or moving up a year',
+        'A unique public link per pupil, viewable without an account',
+        'Two-sided PDF generated in the browser and native sharing on mobile',
+        'Protected admin area (password hashed with bcrypt)',
+        'Data stored in a private Vercel Blob, readable only through the server',
       ],
     },
     stack: ['nodejs', 'express', 'ejs', 'javascript', 'html-css', 'bcrypt', 'vercel'],
@@ -262,7 +288,11 @@ export const projects: Project[] = [
       demo: 'https://parchemin-reussite.vercel.app/',
     },
     cover: {
-      alt: { fr: 'Capture de Parchemin Réussite', en: 'Screenshot of Parchemin Réussite' },
+      src: '/images/projects/parchemin-reussite/cover.webp',
+      alt: {
+        fr: 'Page d’accueil de Parchemin Réussite, avec l’accès à l’administration',
+        en: 'Parchemin Réussite home page, with access to the admin area',
+      },
     },
     notes: [{ fr: 'En production', en: 'In production' }],
     demoFirst: true,
@@ -278,7 +308,10 @@ export const projects: Project[] = [
       en: 'A sports shop with an AI conversational assistant and mobile payment; I built the backend.',
     },
     category: { fr: 'Web & Backend · IA', en: 'Web & Backend · AI' },
-    context: { fr: 'Projet académique — équipe de 6', en: 'Academic project — team of 6' },
+    context: {
+      fr: 'Projet académique — Keyce, équipe de 6',
+      en: 'Academic project — Keyce, team of 6',
+    },
     contextKind: 'academic',
     filters: ['web-backend', 'ai-data'],
     role: {
@@ -334,15 +367,41 @@ export const projects: Project[] = [
       en: 'Understand from the inside how a language reads, parses and runs code.',
     },
     features: {
-      fr: ['Lexer', 'Parser et AST', 'Moteur d’exécution', 'Éditeur de code intégré', 'REPL'],
-      en: ['Lexer', 'Parser and AST', 'Interpreter', 'Built-in code editor', 'REPL'],
+      fr: [
+        'Lexer, parser, AST et moteur d’exécution',
+        'Variables, fonctions, conditions, boucles while et for, opérateurs composés (+=, *=)',
+        'Tableaux, objets, chaînes avec échappements ; fonctions natives (push, pop, len, keys, values…)',
+        'Éditeur de code intégré et REPL, packagés en exécutables Windows',
+      ],
+      en: [
+        'Lexer, parser, AST and interpreter',
+        'Variables, functions, conditionals, while and for loops, compound operators (+=, *=)',
+        'Arrays, objects, strings with escapes; built-in functions (push, pop, len, keys, values…)',
+        'Built-in code editor and REPL, packaged as Windows executables',
+      ],
     },
     stack: ['python'],
     links: { github: `${GITHUB}/mon_language` },
     cover: { alt: { fr: 'Exemple de code SOP', en: 'SOP code sample' } },
     codeSample: {
       language: 'sop',
-      code: `${TODO} exemple de code SOP (10 à 15 lignes)`,
+      // Lignes extraites telles quelles de test.sop (dépôt mon_language), dans l'ordre du fichier.
+      code: `let arr = [1,2,3];
+
+function add(a,b) {
+    return a+b;
+}
+let sum = add(5,7);
+
+let i = 0;
+while (i < 3) {
+    sopwrite("While loop i:", i);
+    i += 1;
+}
+
+push(arr, 4);
+sopwrite("Array after push:", arr);
+sopwrite("Array length:", len(arr));`,
       output: `${TODO} sortie du programme`,
     },
   },
@@ -353,23 +412,30 @@ export const projects: Project[] = [
     order: 7,
     title: { fr: 'Analyse de données commerciales', en: 'Sales data analysis' },
     tagline: {
-      fr: 'Une application Python modulaire qui charge, nettoie, analyse et exporte les données commerciales de l’association.',
-      en: 'A modular Python application that loads, cleans, analyses and exports the association’s sales data.',
+      fr: 'Une application Python qui transforme des commandes brutes en indicateurs : chiffre d’affaires, performance par restaurant et par ville, meilleurs clients.',
+      en: 'A Python application that turns raw orders into indicators: revenue, performance by restaurant and city, best customers.',
     },
     category: { fr: 'IA & Data', en: 'AI & Data' },
     context: { fr: 'Pour l’association HELLO COMMERCE', en: 'For the HELLO COMMERCE association' },
     contextKind: 'association',
     filters: ['ai-data'],
     role: { fr: 'Conception et développement.', en: 'Design and development.' },
-    problem: todo({ fr: 'besoin de l’association', en: 'the association’s need' }),
+    problem: {
+      fr: 'Analyser des commandes de restaurants stockées en JSON pour en tirer des indicateurs utiles à la décision.',
+      en: 'Analyse restaurant orders stored as JSON to extract indicators that support decisions.',
+    },
     features: {
       fr: [
-        'Modules de chargement, nettoyage, traitement statistique et export (CSV, Excel)',
-        'Architecture modulaire, programmation orientée objet, gestion des exceptions',
+        'Chargement et nettoyage des données JSON, gestion des erreurs de fichier et des données invalides',
+        'Analyses : chiffre d’affaires, panier moyen, commandes livrées et annulées, commissions, CA par restaurant et par ville, meilleur client',
+        'Gestion des commandes en ligne de commande (ajout, recherche, modification, suppression)',
+        'Exports CSV, Excel et JSON ; architecture modulaire et orientée objet',
       ],
       en: [
-        'Loading, cleaning, statistical processing and export modules (CSV, Excel)',
-        'Modular architecture, object-oriented design, exception handling',
+        'JSON loading and cleaning, handling of file errors and invalid data',
+        'Analyses: revenue, average order, delivered and cancelled orders, commissions, revenue by restaurant and city, best customer',
+        'Command-line order management (create, search, update, delete)',
+        'CSV, Excel and JSON exports; modular, object-oriented architecture',
       ],
     },
     stack: ['python', 'pandas', 'numpy'],

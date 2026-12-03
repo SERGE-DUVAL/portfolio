@@ -1,67 +1,120 @@
 import { ConfusionMatrix } from '../../components/project/ConfusionMatrix';
+import { Figure } from '../../components/project/Figure';
 
-{/* Chiffres : models/fraud_detection_model_infos.json et notebook Financial_Fraud_Intelligence.ipynb du dépôt. */}
+{/* Source unique : notebooks/Financial_Fraud_Intelligence.ipynb et models/fraud_detection_model_infos.json du dépôt. */}
 
 ## Contexte et problème
 
-Projet du cours de Data Mining à ECE Paris, mené avec la méthode **CRISP-DM**.
+Projet du cours de Data Mining à ECE Paris (Bachelor 3 IA), en équipe de 3, mené avec la méthode **CRISP-DM**. J'ai pris en charge l'analyse exploratoire, la comparaison des modèles et l'optimisation du modèle retenu.
 
-Le but : repérer les transactions frauduleuses par carte bancaire. La difficulté tient en un chiffre : les fraudes ne représentent que **0,172 %** des transactions. Un modèle qui répond toujours « normale » serait exact à 99,8 %, et ne détecterait aucune fraude. L'exactitude ne sert donc à rien ici : j'ai travaillé avec la **PR-AUC** et le **Recall à Precision ≥ 50 %**.
+L'objectif : **détecter le maximum de fraudes** à la carte bancaire, sans dépasser ce qu'une équipe d'analystes peut vérifier. La difficulté tient en un chiffre : les fraudes ne représentent que **0,172 %** des transactions. Répondre toujours « normale » donnerait 99,83 % d'exactitude sans détecter une seule fraude. Les modèles sont donc comparés au **recall à précision ≥ 50 %**.
+
+Hypothèses métier fixées dès le départ : une fraude ratée coûte son montant, une vérification coûte 5 €, l'équipe peut traiter 500 alertes par jour.
 
 ## Données
 
-- Jeu de données Kaggle _Credit Card Fraud Detection_ : **284 807 transactions**, dont **492 fraudes** (0,172 %).
-- Variables V1 à V28 issues d'une ACP (anonymisation), plus le montant de la transaction.
+- Jeu de données Kaggle _Credit Card Fraud Detection_ : **284 807 transactions** sur 48 heures, dont **492 fraudes** (0,172 %).
+- Variables V1 à V28 issues d'une ACP (anonymisation), plus le montant et l'heure. Aucune valeur manquante, 1 081 doublons supprimés.
+- **Découpage temporel** : apprentissage sur les 80 % de transactions les plus anciennes, test sur les 20 % les plus récentes (les 7,7 dernières heures, 74 fraudes), mises de côté jusqu'à la toute fin. En production, un modèle prédit le futur à partir du passé : un découpage aléatoire serait trop optimiste.
+- Variables créées : montant en log, heure de la journée encodée sur un cercle. Le tout est intégré dans un **Pipeline**, réappris à chaque pli : aucune fuite d'information.
 
 ## Approche
 
-- **Deux références** pour savoir si un modèle apporte vraiment quelque chose : une règle simple (`V14 < -4,33`) et un modèle naïf.
-- **12 modèles comparés** en validation croisée stratifiée : régression logistique, KNN, arbres de décision, Random Forest, Extra Trees, AdaBoost, Gradient Boosting, HistGradientBoosting, LightGBM…
-- **4 stratégies contre le déséquilibre** comparées : aucune, pondération des classes, sous-échantillonnage 1:10, SMOTE 1:10.
+Deux points de comparaison avant tout Machine Learning, puis **15 algorithmes supervisés** en validation croisée stratifiée à 5 plis.
 
-Modèle retenu : **Random Forest + SMOTE 1:10**.
+| Modèle                               | Recall à précision ≥ 50 % | PR-AUC    |
+| ------------------------------------ | ------------------------- | --------- |
+| **Random Forest** (retenu)           | **0,867**                 | 0,846     |
+| Extra Trees                          | 0,865                     | **0,851** |
+| XGBoost                              | 0,865                     | 0,843     |
+| Hist Gradient Boosting               | 0,855                     | 0,737     |
+| LightGBM                             | 0,850                     | 0,824     |
+| Logistic Regression (modèle de base) | 0,840                     | 0,711     |
+| Règle simple « V14 < −4,33 »         | 0,754                     | 0,601     |
+| Isolation Forest (non supervisé)     | 0,030                     | 0,187     |
 
-[À COMPLÉTER] tableau de comparaison des 12 modèles exporté du notebook.
+Les trois premiers sont à égalité pratique (l'écart représente une seule fraude). Les bons modèles battent nettement la règle simple, et sans étiquettes (Isolation Forest) on ne trouve presque rien.
+
+<Figure
+  src="/images/projects/financial-fraud-detection/classement-modeles.webp"
+  alt="Graphique en barres : recall à précision ≥ 50 % des 15 algorithmes, de la règle simple et de l'Isolation Forest"
+  caption="Classement sur les prédictions hors échantillon du train (graphique du notebook)."
+  width={890}
+  height={690}
+/>
+
+**4 stratégies contre le déséquilibre** comparées sur Random Forest :
+
+| Stratégie                   | Recall à précision ≥ 50 % | PR-AUC    |
+| --------------------------- | ------------------------- | --------- |
+| **SMOTE (1:10)** (retenue)  | **0,867**                 | **0,855** |
+| Pondération des classes     | 0,867                     | 0,846     |
+| Aucune correction           | 0,860                     | 0,839     |
+| Sous-échantillonnage (1:10) | 0,855                     | 0,730     |
+
+SMOTE est appliqué **dans** le Pipeline, uniquement sur les plis d'entraînement : les fraudes synthétiques ne se retrouvent jamais dans les données d'évaluation.
 
 ## Optimisation
 
-- Recherche d'hyperparamètres : 10 combinaisons × 3 plis (environ 58 minutes de calcul).
-- **Deux seuils métier** plutôt qu'un seul :
-  - un **seuil d'alerte** : la transaction est envoyée en vérification humaine ;
-  - un **seuil de blocage** : la transaction est bloquée.
-- Les seuils sont fixés à partir d'hypothèses de coût : 5 € par vérification, 500 alertes par jour.
-- Intervalles de confiance à 95 % sur les métriques.
+- **Hyperparamètres** : `RandomizedSearchCV`, 10 combinaisons × 3 plis (58 minutes). Gain très faible (+0,003 de recall, soit une fraude) : les réglages par défaut étaient déjà bons.
+- **Seuil choisi par le coût**, pas à 0,5 : le seuil d'alerte minimise le coût total (vérifications + fraudes ratées) sans dépasser 500 alertes par jour. Un seuil de blocage, plus haut, garantit au moins 90 % de vraies fraudes. D'où une décision en 3 niveaux :
+
+| Score                | Décision                                  |
+| -------------------- | ----------------------------------------- |
+| ≥ 0,614              | Bloquer la transaction                    |
+| entre 0,233 et 0,614 | Vérifier : un analyste contacte le client |
+| < 0,233              | Accepter                                  |
+
+Tous les seuils sont choisis sur le train, jamais sur le test.
 
 ## Résultats détaillés
 
-Sur le jeu de test, classe fraude, au seuil d'alerte :
+Évaluation **unique** sur les 7,7 dernières heures (56 746 transactions jamais vues, dont 74 fraudes) :
 
-| Métrique      | Valeur                                       |
-| ------------- | -------------------------------------------- |
-| PR-AUC        | 81,5 % (IC 95 % : 73,5–88,8 %)               |
-| ROC-AUC       | 98,8 %                                       |
-| Recall        | 79,7 % (59 fraudes détectées sur 74)         |
-| Precision     | 53,2 %                                       |
-| F1            | 63,8 %                                       |
-| Faux positifs | 52 sur 56 672 transactions normales (0,09 %) |
+|                   | **Random Forest (seuil 0,233)** | Random Forest (seuil 0,5) | Logistic Regression | Règle V14 |
+| ----------------- | ------------------------------- | ------------------------- | ------------------- | --------- |
+| Fraudes détectées | **59 / 74**                     | 56 / 74                   | 55 / 74             | 50 / 74   |
+| Fausses alertes   | 52                              | 10                        | 20                  | 42        |
+| Recall            | **79,7 %**                      | 75,7 %                    | 74,3 %              | 67,6 %    |
+| Precision         | 53,2 %                          | 84,8 %                    | 73,3 %              | 54,3 %    |
+| PR-AUC            | **0,815**                       | 0,815                     | 0,757               | 0,639     |
+| Coût total        | **2 953 €**                     | 2 968 €                   | 3 014 €             | 4 626 €   |
 
 <ConfusionMatrix locale="fr" tp={59} fn={15} fp={52} tn={56620} />
 
-Le modèle est servi par une **API Django testée**, avec une interface locale en Tkinter.
+- Intervalle de confiance à 95 % (bootstrap) : recall de 70 % à 89 %, PR-AUC de 0,74 à 0,89.
+- **Impact financier** (avec les hypothèses de coût) : sans modèle, les 74 fraudes du test représentent 7 728 € perdus. Avec le modèle, le coût total tombe à 2 953 €, soit **62 % d'économie**.
+- **SHAP** : les variables V14, V17, V12 et V10 portent l'essentiel de la décision, les mêmes que celles repérées en analyse exploratoire.
 
-[À COMPLÉTER] courbe précision-rappel exportée du notebook.
+<Figure
+  src="/images/projects/financial-fraud-detection/courbes-roc-pr.webp"
+  alt="Courbes ROC et Précision-Rappel sur le jeu de test : Random Forest, Logistic Regression et règle V14, avec le seuil retenu"
+  caption="Courbes ROC et Précision-Rappel sur le test. Le point vert marque le seuil retenu."
+  width={1490}
+  height={540}
+/>
+
+Le modèle exporté (pipeline complet + seuils) est servi par une **API Django testée**, avec une interface locale en Tkinter. Elle renvoie pour chaque transaction un score et la décision accepter / vérifier / bloquer.
 
 ## Limites
 
-- Environ **20 % des fraudes ne sont pas détectées** (15 sur 74 dans le test).
-- Au seuil d'alerte, la précision est de 53 % : **une alerte sur deux est fausse**. C'est un choix assumé, puisque chaque alerte est vérifiée par un humain.
-- Données de 2013 anonymisées par ACP : impossible de créer des variables métier (historique du client, commerçant, localisation…).
-- Seulement 74 fraudes dans le jeu de test, d'où des intervalles de confiance larges.
+- **Peu de fraudes** : 74 dans le test, donc chaque fraude pèse 1,4 point de recall.
+- **Objectifs fixés au départ non atteints** : recall de 79,7 % pour un objectif de 80 %, et temps de prédiction de 37 ms pour un objectif de 10 ms.
+- **Instabilité dans le temps** : sur la dernière période du test, seules 6 fraudes sur 11 sont détectées.
+- **Les fraudes ratées ressemblent à des transactions normales** (score médian 0,027) : aucun seuil raisonnable ne les attraperait avec ces variables.
+- Deux jours de données de 2013, anonymisées, sans identifiant de client ni de carte : impossible de créer des variables de comportement.
+- Coûts hypothétiques : le seuil devra être recalculé avec les vrais coûts d'une banque.
 
 ## Pistes d'amélioration
 
-[À COMPLÉTER]
+- Réduire le temps de prédiction : XGBoost est aussi performant ici et beaucoup plus rapide.
+- Ajouter des variables de comportement (habitudes du client, fréquence d'utilisation de la carte) : c'est la seule façon d'attraper les fraudes qui ressemblent à des transactions normales.
+- Pondérer l'apprentissage par le montant : les fraudes ratées sont plutôt de gros montants.
+- Réentraîner régulièrement et surveiller le volume d'alertes et la distribution des scores.
+- Calibrer les probabilités pour que le score se lise directement comme une probabilité de fraude.
 
-## Ce que j'ai appris
+## Ce que j'en retiens
 
-[À COMPLÉTER]
+- **L'exactitude est trompeuse** sur des données déséquilibrées : il faut comparer les modèles à précision égale.
+- **Le seuil est une décision métier** : il dépend du coût d'une vérification et de la capacité de l'équipe.
+- **Le découpage aléatoire surestime les performances** : précision de 72 % contre 53 % avec le découpage temporel. Il faut évaluer un modèle sur le futur.

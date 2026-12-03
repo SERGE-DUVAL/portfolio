@@ -4,7 +4,7 @@ Projet personnel, né d'un vrai problème d'étudiant : les logements CROUS disp
 
 ## Architecture
 
-Le service interroge l'**API JSON publique** du site officiel, avec un rythme de scan modéré et **sans contourner aucune protection**.
+Le service interroge l'**API JSON publique** du site officiel, celle que le site appelle lui-même depuis le navigateur. Le scan est volontairement modéré (toutes les 5 minutes par défaut, 3 minutes au minimum) et **ne contourne aucune protection** : ni CAPTCHA, ni authentification, ni anti-bot.
 
 Les données passent par un pipeline découplé, chaque étape étant testable séparément :
 
@@ -14,7 +14,9 @@ Les données passent par un pipeline découplé, chaque étape étant testable s
 4. **filtrage** selon mes critères ;
 5. **persistance** dans SQLite (better-sqlite3), pour ne signaler que les nouveaux logements.
 
-Une **API REST** (Express, validation Zod) expose les données au frontend React, et les alertes partent en **Web Push** (VAPID).
+Une **API REST** (Express, validation Zod) expose les données à un tableau de bord React, et les alertes partent en **Web Push** (VAPID). Le pipeline est découplé : si le format des données du CROUS change, seuls le scraper et le normaliseur sont à retoucher.
+
+La base SQLite (mode WAL) se crée et se migre toute seule au démarrage, et une contrainte d'unicité garantit **zéro notification en double**.
 
 ## Sécurité
 
@@ -25,20 +27,23 @@ Une **API REST** (Express, validation Zod) expose les données au frontend React
 ## Qualité et tests
 
 - TypeScript en mode strict.
-- Tests unitaires, d'intégration, d'API et de concurrence (12 fichiers de tests).
-- Scripts d'endurance pour vérifier le comportement sur la durée.
+- **71 tests backend** : parsing, normalisation sur une réponse réelle, filtres, détection des logements nouveaux / réapparus / disparus, déduplication des notifications, API (authentification, validation, rate-limit), persistance après redémarrage, non-chevauchement de deux scans.
+- **15 tests frontend** (Vitest + Testing Library) : filtrage et tri, rendu du tableau de bord, bandeau « API injoignable », demande de permission des notifications.
+- Un **test d'endurance** accéléré (mémoire, concurrence, déduplication) et un test de bout en bout contre le vrai site du CROUS.
+- Un **mode simulateur** pour tout tester sans jamais appeler le CROUS.
 - Journalisation avec Winston.
 
 ## Déploiement
 
-- Backend sur un serveur Ubuntu (Oracle Cloud), maintenu en vie par **PM2**.
+- Backend sur un serveur Ubuntu (Oracle Cloud), avec PM2 ou systemd, Nginx + Certbot, pare-feu, sauvegardes et redémarrage automatique.
 - Frontend (React 18, Vite, Tailwind CSS, React Router) déployé sur Vercel.
 
 [À COMPLÉTER] captures d'écran de l'interface et d'une notification.
 
 ## Limites
 
-[À COMPLÉTER]
+- La **réception** d'une notification Web Push exige un vrai navigateur en HTTPS : les tests automatisés couvrent l'enregistrement de l'abonnement et l'envoi, la réception se vérifie à la main (testée sur Chromium).
+- Le service dépend du format de l'API du CROUS : un changement de leur côté demande d'adapter le scraper et le normaliseur.
 
 ## Pistes d'amélioration
 

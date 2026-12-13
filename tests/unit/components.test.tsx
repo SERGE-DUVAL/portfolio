@@ -4,7 +4,9 @@ import { createRoutesStub } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { CvMenu } from '~/components/layout/CvMenu';
 import { ProjectCard } from '~/components/project/ProjectCard';
+import { Certifications, formatDate } from '~/components/sections/Certifications';
 import { Projects } from '~/components/sections/Projects';
+import { certifications } from '~/content/certifications';
 import { getProject, publishedProjects } from '~/content/projects';
 
 function renderAt(path: string, element: React.ReactNode) {
@@ -52,6 +54,7 @@ describe('Projects', () => {
       within(group).getByRole('button', { name: 'Avec un vrai commanditaire' }),
     ).toHaveAttribute('aria-pressed', 'true');
     expect(list().map((a) => a.id)).toEqual([
+      'projet-casascore',
       'projet-parchemin-reussite',
       'projet-hello-commerce-data-analysis',
     ]);
@@ -81,5 +84,37 @@ describe('CvMenu', () => {
     await user.keyboard('{Escape}');
     expect(button).toHaveAttribute('aria-expanded', 'false');
     expect(button).toHaveFocus();
+  });
+});
+
+describe('Certifications', () => {
+  it('affiche chaque certification avec son PDF et les compétences attestées', () => {
+    renderAt('/', <Certifications />);
+    expect(screen.getByRole('heading', { level: 2, name: 'Certifications' })).toBeInTheDocument();
+    expect(screen.getAllByRole('article')).toHaveLength(certifications.length);
+
+    const oracle = screen.getByRole('article', { name: /Agentic AI/ });
+    expect(within(oracle).getByText('Oracle University')).toBeInTheDocument();
+    expect(within(oracle).getByText('7 décembre 2028')).toBeInTheDocument();
+    expect(within(oracle).getByText(/Agents IA/)).toBeInTheDocument();
+    const link = within(oracle).getByRole('link', { name: /Voir le certificat/ });
+    expect(link).toHaveAttribute(
+      'href',
+      '/certifications/oracle-agentic-ai-foundations-associate.pdf',
+    );
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+  });
+
+  it('s’affiche en anglais sous /en', () => {
+    renderAt('/en', <Certifications />);
+    expect(screen.getAllByRole('link', { name: /View certificate/ })).toHaveLength(
+      certifications.length,
+    );
+  });
+
+  it('formate les dates sans dépendre du fuseau horaire', () => {
+    expect(formatDate('2026-12-07', 'fr')).toBe('7 décembre 2026');
+    expect(formatDate('2026-12-07', 'en')).toBe('7 December 2026');
   });
 });

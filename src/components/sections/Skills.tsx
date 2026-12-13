@@ -2,8 +2,8 @@ import { Link } from 'react-router';
 import type { SkillLevel } from '~/content/types';
 import { tr } from '~/i18n';
 import { useI18n } from '~/i18n/useLocale';
-import { projectPath, sectionIds } from '~/lib/routes';
-import { listedSkillsByCategory, usedIn } from '~/lib/skillUsage';
+import { projectPath, sectionIds, sectionPath } from '~/lib/routes';
+import { certifiedBy, listedSkillsByCategory, usedIn } from '~/lib/skillUsage';
 import { Reveal } from '../ui/Reveal';
 import { Section } from '../ui/Section';
 
@@ -45,6 +45,7 @@ export function Skills() {
             <ul className="mt-4 space-y-3">
               {group.skills.map((skill) => {
                 const projects = usedIn(skill);
+                const certs = certifiedBy(skill);
                 return (
                   <li key={skill.id}>
                     <div className="flex items-start justify-between gap-3">
@@ -73,6 +74,17 @@ export function Skills() {
                             </Link>
                           </span>
                         ))}
+                      </p>
+                    ) : null}
+                    {certs.length > 0 ? (
+                      <p className="mt-1 text-xs text-muted">
+                        {t.skills.certifiedBy}{' '}
+                        <Link
+                          to={sectionPath(locale, sectionIds.certifications)}
+                          className="text-accent-text underline-offset-2 hover:underline"
+                        >
+                          {[...new Set(certs.map((c) => c.issuer))].join(', ')}
+                        </Link>
                       </p>
                     ) : null}
                   </li>

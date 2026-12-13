@@ -1,5 +1,4 @@
-import { Award, Medal } from 'lucide-react';
-import { certifications } from '~/content/certifications';
+import { Medal } from 'lucide-react';
 import { education } from '~/content/education';
 import { useI18n } from '~/i18n/useLocale';
 import { sectionIds } from '~/lib/routes';
@@ -54,37 +53,6 @@ export function Timeline() {
           </li>
         ))}
       </ol>
-
-      {certifications.length > 0 ? (
-        <div className="mt-14 max-w-3xl">
-          <h3 className="text-xl font-semibold">{t.timeline.certifications}</h3>
-          <ul className="mt-4 space-y-3">
-            {certifications.map((c) => (
-              <li key={c.name.en} className="flex items-start gap-3">
-                <Award aria-hidden="true" className="mt-0.5 size-4 text-accent-text" />
-                <span>
-                  {c.url ? (
-                    <a
-                      href={c.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-accent-text hover:underline"
-                    >
-                      {c.name[locale]}
-                    </a>
-                  ) : (
-                    c.name[locale]
-                  )}
-                  <span className="text-muted">
-                    {' '}
-                    — {c.issuer}, {c.date}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </Section>
   );
 }

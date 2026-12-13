@@ -21,20 +21,28 @@ Ce qui manque s'affiche sur le site en `[À COMPLÉTER]` (ou est masqué).
 - **Analyse HELLO COMMERCE** : le README décrit l'analyse de commandes de restaurants (JSON), avec CRUD et exports CSV/Excel/JSON.
 - **Démos** CasaScore et Parchemin : en ligne.
 
+## Reçu le 13/12/2026
+
+- 4 certifications (PDF dans `public/certifications/`) ✅ → section « Certifications » de l'accueil :
+  Oracle « Agentic AI Certified Foundations Associate » (valide jusqu'au 07/12/2028), Liora « Data Analyst — Niveau 3 », OpenClassrooms « Créez votre Agent IA » et « Gérez du code avec Git et GitHub ».
+- Compétences ajoutées d'après ces certifications : « Agents IA — fondamentaux de l'IA agentique » et « Analyse de données » (Pratiqué). Git / GitHub est désormais aussi « Certifié par OpenClassrooms ».
+- Langages : Java, C, C# et C++ passent en « Pratiqué » ✅ (décision de Serge).
+- Formulaire de contact vérifié en production : API, Resend et Turnstile configurés ✅ (reste l'envoi d'un vrai message, cf. tableau).
+
 ## Encore à fournir ou décider
 
 | Quoi | Où |
 |---|---|
-| **CasaScore** : seul ou en équipe ? Ton rôle exact ? Le projet est prêt mais masqué (`published: false`) tant que ce n'est pas précisé | `projects.ts` + `case-studies/casascore.*.mdx` |
-| **Restaurant Management** : projet académique ou personnel ? seul ou en groupe ? | `context`, `role` dans `projects.ts` |
 | **SOP** : lancer `python runner.py test.sop` et copier la sortie des lignes affichées | `codeSample.output` dans `projects.ts` |
 | **CROUS Monitor** : relancer le backend (ou garder sans démo) ; captures d'écran avec des logements ; « Pistes d'amélioration » et « Ce que j'ai appris » | `projects.ts`, `case-studies/crous-monitor.*.mdx` |
 | Captures pour E-commerce, SOP, Analyse, Restaurant | `public/images/projects/{slug}/cover.webp` |
 | Nom de domaine définitif (sinon l'URL Vercel) | `url` dans `site.ts` |
 | URL du dépôt GitHub de ce portfolio | `links.sourceCode` dans `site.ts` |
 | Variables Vercel du formulaire de contact | voir README, section Déploiement |
-| Niveau des compétences `toConfirm: true` (affichées « En apprentissage ») | `skills.ts` |
-| Certifications obtenues (s'il y en a) | `certifications.ts` |
+| Niveau des compétences `toConfirm: true` encore « En apprentissage » : régression/clustering, NestJS, MySQL, PostgreSQL, Oracle PL/SQL, méthodes (Agile, UML, Merise, analyse des besoins, design thinking) | `skills.ts` |
+| **Formulaire** : envoyer un vrai message depuis le site en production et confirmer sa réception sur l'adresse ECE | — |
+| **Certificat Oracle** : le nom imprimé est « Serge Duval duval sop sop nghontamia » (doublons). Corriger le nom dans le profil Oracle (CertView), retélécharger le PDF et remplacer le fichier | `public/certifications/oracle-agentic-ai-foundations-associate.pdf` |
+| Certifications : liens de vérification publics (Oracle CertView, Liora — QR code sur les PDF) ; programme exact du Data Analyst niveau 3 et du cours Agent IA, pour préciser les compétences (SQL ? visualisation ? outils d'agents ?) | `verifyUrl`, `skills` dans `certifications.ts` |
 
 ## À corriger dans les CV (ils sont téléchargeables sur le site)
 

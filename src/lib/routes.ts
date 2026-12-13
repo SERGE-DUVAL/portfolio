@@ -45,6 +45,7 @@ export const sectionIds = {
   projects: 'projets',
   skills: 'competences',
   timeline: 'parcours',
+  certifications: 'certifications',
   about: 'a-propos',
   contact: 'contact',
 } as const;

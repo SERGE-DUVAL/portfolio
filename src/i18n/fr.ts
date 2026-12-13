@@ -62,7 +62,7 @@ export const fr = {
   skills: {
     title: 'Compétences',
     intro:
-      'Trois niveaux, sans pourcentage. Chaque compétence renvoie aux projets qui la prouvent.',
+      'Trois niveaux, sans pourcentage. Chaque compétence renvoie aux projets ou aux certifications qui la prouvent.',
     levels: {
       mastered: 'Maîtrisé',
       practiced: 'Pratiqué',
@@ -70,7 +70,7 @@ export const fr = {
     },
     levelHints: {
       mastered: 'utilisé en autonomie sur plusieurs projets',
-      practiced: 'utilisé sur au moins un projet concret',
+      practiced: 'utilisé sur au moins un projet concret ou validé par une certification',
       learning: 'notions / cours en cours',
     },
     categories: {
@@ -85,12 +85,23 @@ export const fr = {
       methods: 'Méthodes & conception',
     },
     usedIn: 'Utilisé dans',
+    certifiedBy: 'Certifié par',
   },
   timeline: {
     title: 'Parcours',
-    certifications: 'Certifications',
     current: 'En cours',
     goal: 'Objectif',
+  },
+  certifications: {
+    title: 'Certifications',
+    intro:
+      'Des certifications obtenues, chacune consultable en PDF, avec les compétences qu’elle atteste.',
+    issued: 'Délivrée le',
+    validUntil: 'Valide jusqu’au',
+    credentialId: 'N°',
+    skills: 'Compétences attestées',
+    view: 'Voir le certificat',
+    pdf: 'PDF',
   },
   about: {
     title: 'À propos',

@@ -63,7 +63,8 @@ export const en: Dictionary = {
   },
   skills: {
     title: 'Skills',
-    intro: 'Three levels, no percentages. Each skill links to the projects that prove it.',
+    intro:
+      'Three levels, no percentages. Each skill links to the projects or certifications that prove it.',
     levels: {
       mastered: 'Proficient',
       practiced: 'Practised',
@@ -71,7 +72,7 @@ export const en: Dictionary = {
     },
     levelHints: {
       mastered: 'used independently across several projects',
-      practiced: 'used in at least one real project',
+      practiced: 'used in at least one real project or validated by a certification',
       learning: 'basics / currently studying',
     },
     categories: {
@@ -86,12 +87,22 @@ export const en: Dictionary = {
       methods: 'Methods & design',
     },
     usedIn: 'Used in',
+    certifiedBy: 'Certified by',
   },
   timeline: {
     title: 'Education',
-    certifications: 'Certifications',
     current: 'In progress',
     goal: 'Goal',
+  },
+  certifications: {
+    title: 'Certifications',
+    intro: 'Certifications I have earned, each viewable as a PDF, with the skills it attests.',
+    issued: 'Issued',
+    validUntil: 'Valid until',
+    credentialId: 'No.',
+    skills: 'Skills attested',
+    view: 'View certificate',
+    pdf: 'PDF',
   },
   about: {
     title: 'About',

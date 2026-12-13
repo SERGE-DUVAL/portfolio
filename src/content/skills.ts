@@ -3,41 +3,20 @@ import type { SkillCategory, SkillDef } from './types';
 /**
  * Compétences. Niveaux :
  * - mastered  : utilisé en autonomie sur plusieurs projets
- * - practiced : utilisé sur au moins un projet concret
+ * - practiced : utilisé sur au moins un projet concret, ou validé par une certification (certifications.ts)
  * - learning  : notions / cours en cours
  * Une compétence `toConfirm` n'est prouvée par aucun projet visible : elle reste en « learning » jusqu'à confirmation.
  */
 const skillList = [
-  // Langages
+  // Langages (niveaux confirmés par Serge le 13/12/2026)
   { id: 'python', name: 'Python', category: 'languages', level: 'mastered', listed: true },
   { id: 'typescript', name: 'TypeScript', category: 'languages', level: 'practiced', listed: true },
   { id: 'javascript', name: 'JavaScript', category: 'languages', level: 'practiced', listed: true },
   { id: 'php', name: 'PHP', category: 'languages', level: 'practiced', listed: true },
-  {
-    id: 'java',
-    name: 'Java',
-    category: 'languages',
-    level: 'learning',
-    listed: true,
-    toConfirm: true,
-  },
-  { id: 'c', name: 'C', category: 'languages', level: 'learning', listed: true, toConfirm: true },
-  {
-    id: 'csharp',
-    name: 'C#',
-    category: 'languages',
-    level: 'learning',
-    listed: true,
-    toConfirm: true,
-  },
-  {
-    id: 'cpp',
-    name: 'C++',
-    category: 'languages',
-    level: 'learning',
-    listed: true,
-    toConfirm: true,
-  },
+  { id: 'java', name: 'Java', category: 'languages', level: 'practiced', listed: true },
+  { id: 'c', name: 'C', category: 'languages', level: 'practiced', listed: true },
+  { id: 'csharp', name: 'C#', category: 'languages', level: 'practiced', listed: true },
+  { id: 'cpp', name: 'C++', category: 'languages', level: 'practiced', listed: true },
 
   // Machine Learning
   { id: 'scikit-learn', name: 'Scikit-learn', category: 'ml', level: 'mastered', listed: true },
@@ -115,6 +94,13 @@ const skillList = [
     level: 'practiced',
     listed: true,
   },
+  {
+    id: 'data-analysis',
+    name: { fr: 'Analyse de données', en: 'Data analysis' },
+    category: 'data',
+    level: 'practiced',
+    listed: true,
+  },
 
   // IA générative
   {
@@ -127,6 +113,16 @@ const skillList = [
     level: 'practiced',
     listed: true,
     related: ['claude-api', 'cohere'],
+  },
+  {
+    id: 'ai-agents',
+    name: {
+      fr: 'Agents IA — fondamentaux de l’IA agentique',
+      en: 'AI agents — agentic AI foundations',
+    },
+    category: 'genai',
+    level: 'practiced',
+    listed: true,
   },
   { id: 'claude-api', name: 'API Claude', category: 'genai', level: 'practiced', listed: false },
   { id: 'cohere', name: 'API Cohere', category: 'genai', level: 'practiced', listed: false },

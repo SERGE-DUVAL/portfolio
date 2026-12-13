@@ -3,6 +3,7 @@ import { en } from '~/i18n/en';
 import { fr } from '~/i18n/fr';
 import { localeFromPath } from '~/i18n';
 import { alternatePath, prerenderPaths } from '~/lib/routes';
+import { projects } from '~/content/projects';
 
 function keys(obj: unknown, prefix = ''): string[] {
   if (typeof obj !== 'object' || obj === null || Array.isArray(obj)) return [prefix];
@@ -39,6 +40,8 @@ describe('i18n', () => {
     const paths = prerenderPaths();
     expect(paths).toContain('/projets/financial-fraud-detection');
     expect(paths).toContain('/en/projects/financial-fraud-detection');
-    expect(paths).not.toContain('/projets/casascore');
+    for (const p of projects.filter((p) => !p.published || !p.links.caseStudy)) {
+      expect(paths).not.toContain(`/projets/${p.slug}`);
+    }
   });
 });

@@ -39,8 +39,6 @@ export interface Project {
   codeSample?: { language: string; code: string; output: string };
 }
 
-const todo = (what: L10n): L10n => ({ fr: `${TODO} ${what.fr}`, en: `${TODO} ${what.en}` });
-
 const GITHUB = 'https://github.com/SERGE-DUVAL';
 
 export const projects: Project[] = [
@@ -131,8 +129,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'casascore',
-    // Publié dès que la démo est vérifiée à la main et que le rôle de Serge est précisé (cf. TODO_CONTENU.md).
-    published: false,
+    // Démo vérifiée le 04/12/2026 ; rôle confirmé par Serge : « presque tout seul ».
+    published: true,
     featured: true,
     order: 2,
     title: { fr: 'CasaScore', en: 'CasaScore' },
@@ -144,7 +142,10 @@ export const projects: Project[] = [
     context: { fr: 'Avec l’entreprise Geominnov', en: 'With the company Geominnov' },
     contextKind: 'company',
     filters: ['ai-data', 'web-backend'],
-    role: todo({ fr: 'taille de l’équipe et rôle exact', en: 'team size and exact role' }),
+    role: {
+      fr: 'J’ai réalisé la quasi-totalité du développement de l’application.',
+      en: 'I built almost all of the application myself.',
+    },
     problem: {
       fr: 'Aider une copropriété à comprendre son exposition aux risques climatiques et à décider collectivement des travaux, dans le cadre du programme Shift (design thinking).',
       en: 'Help a condominium understand its exposure to climate risks and decide collectively on renovation work, as part of the Shift programme (design thinking).',
@@ -455,11 +456,17 @@ sopwrite("Array length:", len(arr));`,
       en: 'A Laravel REST API to run a restaurant end to end, with role-based permissions.',
     },
     category: { fr: 'Web & Backend', en: 'Web & Backend' },
-    context: todo({ fr: 'contexte', en: 'context' }),
+    context: { fr: 'Projet de groupe', en: 'Group project' },
     contextKind: 'unknown',
     filters: ['web-backend'],
-    role: todo({ fr: 'rôle', en: 'role' }),
-    problem: todo({ fr: 'contexte et besoin', en: 'context and need' }),
+    role: {
+      fr: 'J’étais en charge du back-end : l’API REST Laravel.',
+      en: 'I was in charge of the back end: the Laravel REST API.',
+    },
+    problem: {
+      fr: 'Gérer un restaurant de bout en bout (menu, commandes, paiements, stocks), avec des droits différents selon le métier de chacun.',
+      en: 'Run a restaurant end to end (menu, orders, payments, stock), with different permissions for each job.',
+    },
     features: {
       fr: [
         'Authentification et rôles : admin, caissier, serveur, gestionnaire',

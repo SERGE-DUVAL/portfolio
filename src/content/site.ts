@@ -6,9 +6,9 @@ export const site = {
   initials: 'SD',
   /**
    * URL publique du site (canonical, hreflang, sitemap, Open Graph).
-   * À remplacer par le domaine définitif (cf. TODO_CONTENU.md, point 13).
+   * Domaine Vercel ; à remplacer si un nom de domaine est acheté (cf. TODO_CONTENU.md).
    */
-  url: 'https://example.com',
+  url: 'https://serge-duval-portfolio.vercel.app',
   title: {
     fr: 'Étudiant en Intelligence Artificielle — Machine Learning & Data Science',
     en: 'AI Student — Machine Learning & Data Science',

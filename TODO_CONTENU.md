@@ -37,7 +37,6 @@ Ce qui manque s'affiche sur le site en `[À COMPLÉTER]` (ou est masqué).
 | **CROUS Monitor** : relancer le backend (ou garder sans démo) ; captures d'écran avec des logements ; « Pistes d'amélioration » et « Ce que j'ai appris » | `projects.ts`, `case-studies/crous-monitor.*.mdx` |
 | Captures pour E-commerce, SOP, Analyse, Restaurant | `public/images/projects/{slug}/cover.webp` |
 | Nom de domaine définitif (sinon l'URL Vercel) | `url` dans `site.ts` |
-| URL du dépôt GitHub de ce portfolio | `links.sourceCode` dans `site.ts` |
 | Variables Vercel du formulaire de contact | voir README, section Déploiement |
 | Niveau des compétences `toConfirm: true` encore « En apprentissage » : régression/clustering, NestJS, MySQL, PostgreSQL, Oracle PL/SQL, méthodes (Agile, UML, Merise, analyse des besoins, design thinking) | `skills.ts` |
 | **Formulaire** : envoyer un vrai message depuis le site en production et confirmer sa réception sur l'adresse ECE | — |

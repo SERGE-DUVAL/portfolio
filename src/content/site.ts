@@ -37,8 +37,8 @@ export const site = {
     github: 'https://github.com/SERGE-DUVAL',
     /** Confirmée par Serge. */
     linkedin: 'https://www.linkedin.com/in/serge-duval-sop-nghontamia-400263342/',
-    /** Dépôt public de ce portfolio (null tant qu'il n'est pas publié : le lien du footer est alors masqué). */
-    sourceCode: null as string | null,
+    /** Dépôt public de ce portfolio (null = lien du footer masqué). */
+    sourceCode: 'https://github.com/SERGE-DUVAL/portfolio' as string | null,
   },
   location: { fr: 'Paris, France', en: 'Paris, France' } satisfies L10n,
   /** Photo pro (.webp, fond neutre). null = cadre avec initiales. */
